@@ -11,5 +11,9 @@
     <Project Path="LoggingDemo.Logging.Api/LoggingDemo.ApiMiddleware.csproj" Id="be1fbc3f-e3c5-4dfc-bbf3-41d883d0c0c8" />
     <Project Path="LoggingDemo.Logging/LoggingDemo.Logging.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="docker-compose.yaml" />
+    <File Path="Dockerfile" />
+  </Folder>
   <Project Path="LogginDemo.WebApi/LoggingDemo.WebApi.csproj" />
 </Solution>

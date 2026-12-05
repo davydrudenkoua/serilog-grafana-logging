@@ -34,13 +34,17 @@ public class TodoItemService(
     public async Task<List<TodoItem>> GetTodoItemsAsync(CancellationToken cancellationToken = default)
     {
         _logContextManager.SetOperation(Operations.GetAllTodoItems);
-        await Task.Delay(500);
-
-        return new List<TodoItem>
+        using (_logContextManager.PushProperty(LoggingProperties.Operation, Operations.GetAllTodoItems))
         {
-            new TodoItem { Title = "Todo item 1", Status = TodoItemStatus.Todo },
-            new TodoItem { Title = "Todo item 2", Status = TodoItemStatus.InProgress }
-        };
+            _logger.LogInformation("Started getting all todo items");
+            await Task.Delay(500);
+            throw new Exception("I dont feel so good");
+            return new List<TodoItem>
+            {
+                new TodoItem { Title = "Todo item 1", Status = TodoItemStatus.Todo },
+                new TodoItem { Title = "Todo item 2", Status = TodoItemStatus.InProgress }
+            };
+        }
     }
 
     public Task<List<TodoItem>> GetTodoItemsByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)

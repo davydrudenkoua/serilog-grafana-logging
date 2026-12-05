@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Serilog.Formatting.Compact;
 using Serilog.Formatting.Json;
+using Serilog.Sinks.OpenTelemetry;
 
 namespace LoggingDemo.Logging;
 
@@ -29,6 +30,22 @@ public static class DependencyConfiguration
                 .ReadFrom.Services(serviceProvider)
                 .Enrich.FromLogContext()
                 .WriteTo.Console(new RenderedCompactJsonFormatter());
+
+            var otlpLogsEndpoint = configuration["Otlp:LogsEndpoint"];
+
+            if (!string.IsNullOrWhiteSpace(otlpLogsEndpoint))
+            {
+                loggerConfiguration.WriteTo.OpenTelemetry(options =>
+                {
+                    options.Endpoint = null;
+                    options.LogsEndpoint = otlpLogsEndpoint;
+                    options.Protocol = OtlpProtocol.HttpProtobuf;
+                    options.ResourceAttributes = new Dictionary<string, object>
+                    {
+                        ["service.name"] = configuration["Otlp:ServiceName"] ?? "loggingdemo-api"
+                    };
+                });
+            }
         });
 
         services.AddScoped<IOperationContext, OperationContext>();
