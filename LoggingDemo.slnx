@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Business/">
+    <Project Path="LoggingDemo.Business.Dto/LoggingDemo.Business.Dto.csproj" />
+    <Project Path="LoggingDemo.Business.Interfaces/LoggingDemo.Business.Abstractions.csproj" />
+    <Project Path="LoggingDemo.Business/LoggingDemo.Business.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="LoggingDemo.Domain/LoggingDemo.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="LoggingDemo.Logging.Api/LoggingDemo.ApiMiddleware.csproj" Id="be1fbc3f-e3c5-4dfc-bbf3-41d883d0c0c8" />
+    <Project Path="LoggingDemo.Logging/LoggingDemo.Logging.csproj" />
+  </Folder>
+  <Project Path="LogginDemo.WebApi/LoggingDemo.WebApi.csproj" />
+</Solution>
