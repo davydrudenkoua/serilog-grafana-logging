@@ -1,9 +1,10 @@
-﻿using LoggingDemo.Business.Exceptions;
-using LoggingDemo.Logging.Constants;
-using LoggingDemo.Logging.Context.Abstractions;
+﻿using LoggingDemo.Domain.Exceptions;
+using LoggingDemo.Logging.Abstractions;
+using LoggingDemo.Logging.Abstractions.Constants;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace LoggingDemo.ApiMiddleware;
 
@@ -27,11 +28,23 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            using (PushOperation(operationContext, logContextManager))
+            {
+                _logger.LogInformation("Request aborted by the client");
+            }
+
+            if (!context.Response.HasStarted)
+            {
+                context.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            }
+        }
         catch (Exception ex) when (!context.Response.HasStarted)
         {
             using (PushOperation(operationContext, logContextManager))
             {
-                await HandleExceptionAsync(context, ex);
+                await HandleExceptionAsync(context, operationContext, ex);
             }
         }
     }
@@ -40,42 +53,40 @@ public class ExceptionHandlingMiddleware
     {
         return operationContext.Operation is null
             ? null
-            : logContextManager.PushProperty(LoggingProperties.Operation, operationContext.Operation);
+            : logContextManager.PushProperty(LogProperties.Operation, operationContext.Operation);
     }
 
-    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private async Task HandleExceptionAsync(HttpContext context, IOperationContext operationContext, Exception exception)
     {
         ProblemDetails problem;
 
-        if (exception is AppValidationException)
+        switch (exception)
         {
-            _logger.LogWarning(
-                exception,
-                "Validation failed for {RequestMethod} {RequestPath}",
-                context.Request.Method,
-                context.Request.Path
-            );
+            case AppValidationException appValidationException:
+                _logger.LogWarning(exception, "Validation failed");
 
-            problem = new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Validation failed",
-                Detail = exception.Message
-            };
-        }
-        else
-        {
-            _logger.LogError(exception, "Unhandled exception for {RequestMethod} {RequestPath}",
-                context.Request.Method, context.Request.Path);
+                problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Validation failed",
+                    Detail = exception.Message
+                };
+                break;
+            default:
+                _logger.LogError(exception, "Unhandled exception");
 
-            problem = new ProblemDetails
-            {
-                Status = StatusCodes.Status500InternalServerError,
-                Title = "An unexpected error occurred"
-            };
+                problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status500InternalServerError,
+                    Title = "An unexpected error occurred"
+                };
+                break;
+
         }
 
         problem.Instance = context.Request.Path;
+        problem.Extensions["operationId"] = operationContext.OperationId;
+        problem.Extensions["traceId"] = Activity.Current?.TraceId.ToHexString() ?? context.TraceIdentifier;
 
         context.Response.Clear();
         context.Response.StatusCode = problem.Status!.Value;

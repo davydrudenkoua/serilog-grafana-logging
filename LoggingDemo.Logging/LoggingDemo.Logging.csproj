@@ -12,4 +12,8 @@
     <PackageReference Include="Serilog.Sinks.OpenTelemetry" Version="4.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\LoggingDemo.Logging.Abstractions\LoggingDemo.Logging.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>

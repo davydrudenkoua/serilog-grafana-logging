@@ -1,5 +1,5 @@
-using LoggingDemo.Logging.Constants;
-using LoggingDemo.Logging.Context.Abstractions;
+using LoggingDemo.Logging.Abstractions;
+using LoggingDemo.Logging.Abstractions.Constants;
 using Serilog.Context;
 
 namespace LoggingDemo.Logging.Context;
@@ -9,6 +9,9 @@ internal sealed class SerilogLogContextManager(IOperationContext operationContex
     public IDisposable PushProperty(string name, object? value)
         => LogContext.PushProperty(name, value);
 
-    public void SetOperation(string operation)
-        => operationContext.Operation = operation;
+    public IDisposable BeginOperation(string operation)
+    {
+        operationContext.Operation = operation;
+        return LogContext.PushProperty(LogProperties.Operation, operation);
+    }
 }

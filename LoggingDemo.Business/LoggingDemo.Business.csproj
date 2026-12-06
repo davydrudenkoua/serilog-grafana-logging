@@ -10,7 +10,7 @@
     <ProjectReference Include="..\LoggingDemo.Business.Interfaces\LoggingDemo.Business.Abstractions.csproj" />
     <ProjectReference Include="..\LoggingDemo.Business.Dto\LoggingDemo.Business.Dto.csproj" />
     <ProjectReference Include="..\LoggingDemo.Domain\LoggingDemo.Domain.csproj" />
-    <ProjectReference Include="..\LoggingDemo.Logging\LoggingDemo.Logging.csproj" />
+    <ProjectReference Include="..\LoggingDemo.Logging.Abstractions\LoggingDemo.Logging.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

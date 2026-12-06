@@ -1,12 +1,10 @@
 ﻿using LoggingDemo.Business.Abstractions;
 using LoggingDemo.Business.Constants;
 using LoggingDemo.Business.Dto.TodoItem;
-using LoggingDemo.Business.Exceptions;
+using LoggingDemo.Domain.Exceptions;
 using LoggingDemo.Domain.Todo;
-using LoggingDemo.Logging.Constants;
-using LoggingDemo.Logging.Context.Abstractions;
+using LoggingDemo.Logging.Abstractions;
 using Microsoft.Extensions.Logging;
-using System.Data.SqlTypes;
 
 namespace LoggingDemo.Business;
 
@@ -18,37 +16,45 @@ public class TodoItemService(
 
     public async Task<TodoItem> CreateTodoItemAsync(CreateTodoItemRequest todoItem, CancellationToken cancellationToken = default)
     {
-        _logContextManager.SetOperation(Operations.CreateTodoItem);
-        using (_logContextManager.PushProperty(LoggingProperties.Operation, Operations.CreateTodoItem))
+        using (_logContextManager.BeginOperation(Operations.CreateTodoItem))
         {
             if (string.IsNullOrEmpty(todoItem.Title))
                 throw new AppValidationException("Invalid todo item title");
 
-            await Task.Delay(1000);
-            _logger.LogInformation("Todo item {ItemId} created", Guid.NewGuid());
+            await Task.Delay(500, cancellationToken);
 
-            return new TodoItem { Title = todoItem.Title, Status = TodoItemStatus.Todo };
+            var newItem = new TodoItem { Id = Guid.NewGuid(), UserId = todoItem.UserId, Title = todoItem.Title, Status = TodoItemStatus.Todo };
+            _logger.LogInformation("Todo item {ItemId} created", newItem.Id);
+
+            return newItem;
         }
     }
 
     public async Task<List<TodoItem>> GetTodoItemsAsync(CancellationToken cancellationToken = default)
     {
-        _logContextManager.SetOperation(Operations.GetAllTodoItems);
-        using (_logContextManager.PushProperty(LoggingProperties.Operation, Operations.GetAllTodoItems))
+        using (_logContextManager.BeginOperation(Operations.GetAllTodoItems))
         {
-            _logger.LogInformation("Started getting all todo items");
-            await Task.Delay(500);
-            throw new Exception("I dont feel so good");
+            _logger.LogInformation("Getting all todo items");
+
+            await Task.Delay(500, cancellationToken);
+
             return new List<TodoItem>
             {
-                new TodoItem { Title = "Todo item 1", Status = TodoItemStatus.Todo },
-                new TodoItem { Title = "Todo item 2", Status = TodoItemStatus.InProgress }
+                new TodoItem { Id = Guid.NewGuid(), UserId = Guid.NewGuid(), Title = "Todo item 1", Status = TodoItemStatus.Todo },
+                new TodoItem { Id = Guid.NewGuid(), UserId = Guid.NewGuid(), Title = "Todo item 2", Status = TodoItemStatus.InProgress }
             };
         }
     }
 
-    public Task<List<TodoItem>> GetTodoItemsByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<List<TodoItem>> GetTodoItemsByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        using (_logContextManager.BeginOperation(Operations.GetTodoItemsByUserId))
+        {
+            _logger.LogInformation("Getting todo items for user {UserId}", userId);
+
+            await Task.Delay(500, cancellationToken);
+
+            throw new Exception("Something went wrong");
+        }
     }
 }

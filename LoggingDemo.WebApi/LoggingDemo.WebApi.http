@@ -1,6 +1,42 @@
-@LogginDemo.WebApi_HostAddress = http://localhost:5149
+@HostAddress = http://localhost:5149
+# When running with `docker compose up`, use this instead:
+# @HostAddress = http://localhost:8080
 
-GET {{LogginDemo.WebApi_HostAddress}}/weatherforecast/
+@UserId = 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+
+### Get all todo items: 200, Information logs
+GET {{HostAddress}}/api/TodoItems
 Accept: application/json
 
-###
+### Get all todo items with a caller-supplied OperationId, echoed back in the X-OperationId response header
+GET {{HostAddress}}/api/TodoItems
+Accept: application/json
+X-OperationId: 0d6c1f7e-5b2a-4c43-9a51-8e2f3b7a9c10
+
+### Get todo items for a user: throws on purpose, 500 ProblemDetails, Error log with stack trace
+GET {{HostAddress}}/api/TodoItems/User/{{UserId}}
+Accept: application/json
+
+### Create a todo item: 201, logs the new ItemId
+POST {{HostAddress}}/api/TodoItems
+Content-Type: application/json
+Accept: application/json
+
+{
+  "userId": "{{UserId}}",
+  "title": "Write the blog post"
+}
+
+### Create a todo item without a title: 400 ProblemDetails, Warning log
+POST {{HostAddress}}/api/TodoItems
+Content-Type: application/json
+Accept: application/json
+
+{
+  "userId": "{{UserId}}",
+  "title": ""
+}
+
+### Unknown route: 404, Request falls back to the raw path
+GET {{HostAddress}}/api/DoesNotExist
+Accept: application/json

@@ -1,4 +1,4 @@
-﻿namespace LoggingDemo.Business.Exceptions;
+﻿namespace LoggingDemo.Domain.Exceptions;
 
 public class AppValidationException : Exception
 {

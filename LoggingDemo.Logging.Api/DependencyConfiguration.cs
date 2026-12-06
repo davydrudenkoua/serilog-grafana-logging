@@ -7,7 +7,7 @@ public static class DependencyConfiguration
 {
     public static WebApplication UseCustomMiddleware(this WebApplication app)
     {
-        app.UseMiddleware<OperationIdMiddleware>();
+        app.UseMiddleware<RequestLogPropertiesMiddleware>();
         app.UseRequestLogging();
         app.UseMiddleware<ExceptionHandlingMiddleware>();
 

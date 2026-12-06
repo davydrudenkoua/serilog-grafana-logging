@@ -5,10 +5,10 @@ WORKDIR /src
 
 # Restore first, from project files only, so the package layer is cached until a csproj changes.
 COPY --parents */*.csproj ./
-RUN dotnet restore LogginDemo.WebApi/LoggingDemo.WebApi.csproj
+RUN dotnet restore LoggingDemo.WebApi/LoggingDemo.WebApi.csproj
 
 COPY . .
-RUN dotnet publish LogginDemo.WebApi/LoggingDemo.WebApi.csproj \
+RUN dotnet publish LoggingDemo.WebApi/LoggingDemo.WebApi.csproj \
     --configuration Release \
     --no-restore \
     --output /app/publish \

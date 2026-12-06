@@ -1,12 +1,12 @@
-﻿using LoggingDemo.Logging.Constants;
+﻿using LoggingDemo.Logging.Abstractions;
+using LoggingDemo.Logging.Abstractions.Constants;
 using LoggingDemo.Logging.Context;
-using LoggingDemo.Logging.Context.Abstractions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+using Serilog.Events;
 using Serilog.Formatting.Compact;
-using Serilog.Formatting.Json;
 using Serilog.Sinks.OpenTelemetry;
 
 namespace LoggingDemo.Logging;
@@ -17,7 +17,7 @@ public static class DependencyConfiguration
     {
         Log.Logger = new LoggerConfiguration()
             .Enrich.FromLogContext()
-            .WriteTo.Console(new JsonFormatter(renderMessage: true))
+            .WriteTo.Console(new RenderedCompactJsonFormatter())
             .CreateBootstrapLogger();
     }
 
@@ -58,13 +58,18 @@ public static class DependencyConfiguration
     {
         return app.UseSerilogRequestLogging(options =>
         {
+            options.MessageTemplate =
+                "HTTP {RequestMethod:l} {RequestPath:l} responded {StatusCode} in {Elapsed:0.0000} ms";
+
+            options.GetLevel = (_, _, _) => LogEventLevel.Information;
+
             options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
             {
                 var operation = httpContext.RequestServices.GetService<IOperationContext>()?.Operation;
 
                 if (operation is not null)
                 {
-                    diagnosticContext.Set(LoggingProperties.Operation, operation);
+                    diagnosticContext.Set(LogProperties.Operation, operation);
                 }
             };
         });
