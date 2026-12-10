@@ -47,4 +47,5 @@ At this point we only decided to add the following attributes:
 After structured logging is implemented we will be able to gather much more data from our logs and use them more effectively. This will make debugging and resolving production incidents easier as well as enable us to monitor our product, identify slow running requests, etc.
 
 ## History
+
 09-12-2026, Davyd Rudenko: Created the document
